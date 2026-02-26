@@ -3,7 +3,7 @@ name: Build APK
 on:
   push:
     branches: [ main, master ]
-  workflow_dispatch:   # permette di avviarlo manualmente dal sito GitHub
+  workflow_dispatch:
 
 jobs:
   build:
@@ -31,16 +31,17 @@ jobs:
           key: gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
           restore-keys: gradle-
 
-      - name: 🔑 Rendi eseguibile gradlew
-        run: chmod +x gradlew
-
       - name: 📥 Scarica Gradle Wrapper JAR
         run: |
+          mkdir -p gradle/wrapper
           curl -sL "https://github.com/gradle/gradle/raw/v8.4.0/gradle/wrapper/gradle-wrapper.jar" \
             -o gradle/wrapper/gradle-wrapper.jar
 
+      - name: 🔑 Rendi eseguibile gradlew
+        run: chmod +x gradlew
+
       - name: 🏗️ Compila APK (debug)
-        run: ./gradlew assembleDebug --no-daemon --stacktrace
+        run: ./gradlew assembleDebug --no-daemon
 
       - name: 📤 Carica APK come artifact
         uses: actions/upload-artifact@v4
