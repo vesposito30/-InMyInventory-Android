@@ -10,45 +10,32 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: 📥 Checkout codice
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: ☕ Setup Java 17
+      - name: Setup Java 17
         uses: actions/setup-java@v4
         with:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: 🔧 Setup Android SDK
+      - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: 📦 Cache Gradle
-        uses: actions/cache@v4
+      - name: Setup Gradle 8.4
+        uses: gradle/actions/setup-gradle@v3
         with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
-          restore-keys: gradle-
+          gradle-version: '8.4'
 
-      - name: 📥 Scarica Gradle Wrapper JAR
-        run: |
-          mkdir -p gradle/wrapper
-          curl -sL "https://github.com/gradle/gradle/raw/v8.4.0/gradle/wrapper/gradle-wrapper.jar" \
-            -o gradle/wrapper/gradle-wrapper.jar
+      - name: Genera Gradle Wrapper
+        run: gradle wrapper --gradle-version=8.4 --distribution-type=bin
 
-      - name: 🔑 Rendi eseguibile gradlew
-        run: chmod +x gradlew
+      - name: Compila APK debug
+        run: gradle assembleDebug --no-daemon
 
-      - name: 🏗️ Compila APK (debug)
-        run: ./gradlew assembleDebug --no-daemon
-
-      - name: 📤 Carica APK come artifact
+      - name: Carica APK
         uses: actions/upload-artifact@v4
         with:
           name: InMyInventory-APK
           path: app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
-
-      - name: ✅ Build completata!
-        run: echo "APK pronto! Scaricalo dalla sezione Artifacts qui sopra."
